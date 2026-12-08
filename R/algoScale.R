@@ -82,7 +82,16 @@ algoScaleRun <- function(cfg, sp, scale, algo, threads = 1L, years = uncAllYears
   # 1. final model
   if (file.exists(fMod)) { fit <- readRDS(fMod); fit$threads <- threads; message(tag, ": model exists -- reused") } else {
     t0 <- Sys.time()
-    fit <- algoFit(algo, tbl, predSel, seed = stableSeed(c("algoFit", sp, scale, algo)), threads = threads)
+    # v6 (2026-12-08): the GAM alone gets a collinearity-pruned candidate set (algoGamPrune.R); every other algorithm keeps all predictors
+    candSel <- predSel; pruneNote <- ""
+    if (algo == "gam" && scale %in% gamPruneScales()) {
+      pr <- gamPrunedPredictors(tbl, predSel)
+      candSel <- pr$pred
+      pruneNote <- paste0("select07 (|r|>=0.7, cap ", pr$cap, "): ", length(predSel), " -> ", length(candSel), " candidate predictors; dropped: ", paste(pr$dropped, collapse = ", "))
+      message(tag, ": ", pruneNote)
+    }
+    fit <- algoFit(algo, tbl, candSel, seed = stableSeed(c("algoFit", sp, scale, algo)), threads = threads)
+    if (nzchar(pruneNote)) { fit$candidates <- predSel; fit$note <- paste0(fit$note, if (nzchar(fit$note)) " | " else "", pruneNote) }
     saveRDS(fit, fMod)
     message(tag, ": fitted in ", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), " min (", length(fit$predSel), " predictors", if (nzchar(fit$note)) paste0("; ", fit$note), ")")
   }
