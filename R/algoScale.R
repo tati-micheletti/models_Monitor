@@ -80,7 +80,10 @@ algoScaleRun <- function(cfg, sp, scale, algo, threads = 1L, years = uncAllYears
   fCv <- ensFile(cfg, sp, scale, algo, "cvpred"); fOof <- ensFile(cfg, sp, scale, algo, "oofhab")
 
   # 1. final model
-  if (file.exists(fMod)) { fit <- readRDS(fMod); fit$threads <- threads; message(tag, ": model exists -- reused") } else {
+  # v6 (2026-12-09): an existing model is reused only if its fingerprint (training table, predictors, pruning setting, fitting code) equals the one of this run (algoFingerprint.R)
+  fp <- algoFitFingerprint(sp, scale, algo, tbl, predSel)
+  fit <- algoReuseOrDiscard(fMod, c(fPerf, fCv, fOof), fp, tag)
+  if (!is.null(fit)) { fit$threads <- threads } else {
     t0 <- Sys.time()
     # v6 (2026-12-08): the GAM alone gets a collinearity-pruned candidate set (algoGamPrune.R); every other algorithm keeps all predictors
     candSel <- predSel; pruneNote <- ""
@@ -92,6 +95,7 @@ algoScaleRun <- function(cfg, sp, scale, algo, threads = 1L, years = uncAllYears
     }
     fit <- algoFit(algo, tbl, candSel, seed = stableSeed(c("algoFit", sp, scale, algo)), threads = threads)
     if (nzchar(pruneNote)) { fit$candidates <- predSel; fit$note <- paste0(fit$note, if (nzchar(fit$note)) " | " else "", pruneNote) }
+    fit$fingerprint <- fp
     saveRDS(fit, fMod)
     message(tag, ": fitted in ", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), " min (", length(fit$predSel), " predictors", if (nzchar(fit$note)) paste0("; ", fit$note), ")")
   }
