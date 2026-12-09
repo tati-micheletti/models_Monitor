@@ -94,7 +94,7 @@ uncCfgFromParams <- function(inputRoot, outputRoot, species, predictionYears, ha
 
 # ---- paths ----------------------------------------------------------------------------------------------
 
-.uncModelSuffix <- c(climate = "EU", landscape = "landscape", habitat = "habitat")
+.uncModelSuffix <- c(climate = "climate", landscape = "landscape", habitat = "habitat")      # was "EU" for the climate scale up to v3 (climateFileExisting() reads those files)
 
 #' Root of all uncertainty outputs of this run (BIRDMONITOR_UNC_TAG=timing gives a separate "uncertainty_timing" folder
 #' for test runs, so they can never mix with the real replicates)
@@ -112,7 +112,7 @@ uncMainDir <- function(cfg, sp, scaleKey) file.path(cfg$outputRoot, scaleLabel(c
 
 #' The baseline's main BRT of one species and scale
 uncMainModel <- function(cfg, sp, scaleKey) {
-  f <- file.path(uncMainDir(cfg, sp, scaleKey), paste0(gsub(" ", "_", sp), "_BRT_", .uncModelSuffix[[scaleKey]], ".rds"))
+  f <- climateFileExisting(file.path(uncMainDir(cfg, sp, scaleKey), paste0(gsub(" ", "_", sp), "_BRT_", .uncModelSuffix[[scaleKey]], ".rds")))
   if (!file.exists(f)) stop("Main BRT missing: ", f, " (has the baseline model array run for this species/scale?)")
   readRDS(f)
 }

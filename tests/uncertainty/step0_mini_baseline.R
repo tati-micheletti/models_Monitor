@@ -32,7 +32,7 @@ for (sc in c("climate", "landscape", "habitat")) {
 procRoot <- file.path("inputs", "predictors", "processed")
 for (yr in Y) {
   # climate
-  cl <- file.path(uncMainDir(cfg, sp, "climate"), sprintf("%s_pred_EU_%d.tif", spClean, yr))
+  cl <- climateFileExisting(file.path(uncMainDir(cfg, sp, "climate"), sprintf("%s_pred_climate_%d.tif", spClean, yr)))
   if (!file.exists(cl)) {
     lab <- scaleLabel(res[["climate"]]); bf <- file.path(procRoot, lab, paste0("bioclim_", yr - 5, "-", yr, "_", lab, ".tif"))
     terra::writeRaster(predictBRTToRaster(terra::rast(bf), models$climate$var.names, models$climate, 0.5), cl, overwrite = TRUE)

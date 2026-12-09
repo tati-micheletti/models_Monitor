@@ -18,7 +18,7 @@
 #' @param perSpeciesLR Named numeric vector/list, or NULL (default). Species
 #'   not named here fall through to the persisted/default value.
 #' @param lrStateSuffix Character. Distinguishes state files by scale (e.g.
-#'   "habitat"/"landscape"/"EU") so the three scales' persisted LRs for the
+#'   "habitat"/"landscape"/"climate"; "EU" up to v3) so the three scales' persisted LRs for the
 #'   same species don't collide in the same directory.
 #' @return Numeric. The learning rate to start `optimizeBRT()` from.
 resolveStartingLR <- function(sp, spClean, defaultLR, lrStateDir, perSpeciesLR = NULL,
@@ -28,6 +28,7 @@ resolveStartingLR <- function(sp, spClean, defaultLR, lrStateDir, perSpeciesLR =
   }
 
   lrStateFile <- file.path(lrStateDir, paste0(spClean, "_converged_lr", lrStateSuffix, ".rds"))
+  lrStateFile <- climateFileExisting(lrStateFile)    # 2026-11-12: runs up to v3 wrote "_converged_lr_EU.rds" for the climate scale
   if (file.exists(lrStateFile)) {
     persisted <- tryCatch(readRDS(lrStateFile), error = function(e) NULL)
     if (is.numeric(persisted) && length(persisted) == 1) {

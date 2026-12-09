@@ -18,7 +18,7 @@ ensFile <- function(cfg, sp, scale, algo, kind, yr = NULL) {
   spClean <- gsub(" ", "_", sp); d <- uncMainDir(cfg, sp, scale)
   # the BRT's maps are those of the existing BRT workflow (its model, folds and performance files keep their own names)
   if (algo == "brt" && kind == "pred")
-    return(file.path(d, sprintf("%s_pred_%s_%d.tif", spClean, c(climate = "EU", landscape = "landscape", habitat = "habitat")[[scale]], yr)))
+    return(climateFileExisting(file.path(d, sprintf("%s_pred_%s_%d.tif", spClean, c(climate = "climate", landscape = "landscape", habitat = "habitat")[[scale]], yr))))
   switch(kind,
     members = file.path(d, sprintf("%s_perf_members_%s_%s.rds", spClean, algo, scale)),
     sd     = file.path(d, sprintf("%s_sd_%s_%s_%d.tif", spClean, algo, scale, yr)),

@@ -10,7 +10,7 @@
 #' @param species Character. Latin species name.
 #' @param scaleDir Character. That scale's output directory.
 #' @param filePattern Character. `sprintf()` pattern with one `%d` for the
-#'   year, e.g. `"_pred_EU_%d.tif"`.
+#'   year, e.g. `"_pred_climate_%d.tif"` (`"_pred_EU_%d.tif"` in the runs up to v3).
 #' @param lastYear Integer. The final year that scale predicts onto.
 #' @return Logical.
 isSpeciesScaleReady <- function(species, scaleDir, filePattern, lastYear) {

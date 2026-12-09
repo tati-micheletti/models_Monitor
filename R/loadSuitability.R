@@ -23,7 +23,7 @@ loadSuitability <- function(scale, spClean, year, modelDirs, refRaster) {
     file.path(switch(scale, climate = modelDirs$europe, landscape = modelDirs$landscape, habitat = modelDirs$habitat),
               paste0(spClean, "_pred_", src, "_", scale, "_", year, ".tif"))
   } else switch(scale,
-              climate = file.path(modelDirs$europe, paste0(spClean, "_pred_EU_", year, ".tif")),
+              climate = climateFileExisting(file.path(modelDirs$europe, paste0(spClean, "_pred_climate_", year, ".tif"))),
               landscape = file.path(modelDirs$landscape, paste0(spClean, "_pred_landscape_", year, ".tif")),
               habitat = file.path(modelDirs$habitat, paste0(spClean, "_pred_habitat_", year, ".tif")))
 

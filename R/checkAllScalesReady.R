@@ -27,8 +27,9 @@ checkAllScalesReady <- function(species, outputRoot, climateResolutionM,
                                  predictionYears, habitatYears) {
   requiredYears <- sort(unique(c(max(predictionYears), habitatYears)))
   all(vapply(requiredYears, function(yr) {
-    isSpeciesScaleReady(species, file.path(outputRoot, scaleLabel(climateResolutionM)),
-                        "_pred_EU_%d.tif", yr) &&
+    (isSpeciesScaleReady(species, file.path(outputRoot, scaleLabel(climateResolutionM)), "_pred_climate_%d.tif", yr) ||
+       isSpeciesScaleReady(species, file.path(outputRoot, scaleLabel(climateResolutionM)),
+                           "_pred_EU_%d.tif", yr)) &&    # new name, or the old one of runs up to v3
       isSpeciesScaleReady(species, file.path(outputRoot, scaleLabel(habitatResolutionM)),
                           "_pred_habitat_%d.tif", yr) &&
       isSpeciesScaleReady(species, file.path(outputRoot, scaleLabel(landscapeResolutionM)),

@@ -15,7 +15,7 @@ uncPreflight <- function(cfg) {
     for (sc in c("climate", "landscape", "habitat")) {
       f1 <- file.path(uncModelReadyDir(cfg, sc), paste0(gsub(" ", "_", sp), "_inputs.rds"))
       if (!file.exists(f1)) add(sp, ": training table missing: ", f1)
-      f2 <- file.path(uncMainDir(cfg, sp, sc), paste0(gsub(" ", "_", sp), "_BRT_", .uncModelSuffix[[sc]], ".rds"))
+      f2 <- climateFileExisting(file.path(uncMainDir(cfg, sp, sc), paste0(gsub(" ", "_", sp), "_BRT_", .uncModelSuffix[[sc]], ".rds")))
       if (!file.exists(f2)) add(sp, ": main BRT missing (baseline model array not finished?): ", f2)
     }
     proc <- file.path(cfg$inputRoot, "predictors", "processed")

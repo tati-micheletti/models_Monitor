@@ -60,15 +60,15 @@ modelEurope <- function(inputsData, climateTargetYears, climateWindowLength,
     spPa <- inputsData[[sp]]$data
     predSel <- inputsData[[sp]]$predictors
 
-    outModel <- file.path(outputDir, paste0(spClean, "_BRT_EU.rds"))
-    outPerf <- file.path(outputDir, paste0(spClean, "_perf_EU.rds"))
+    outModel <- file.path(outputDir, paste0(spClean, "_BRT_climate.rds"))
+    outPerf <- file.path(outputDir, paste0(spClean, "_perf_climate.rds"))
 
     message("Records: ", nrow(spPa), " (", sum(spPa$occurrence == 1), " pres / ",
             sum(spPa$occurrence == 0), " abs)")
     message("Predictors (", length(predSel), "): ", paste(predSel, collapse = ", "))
 
     startingLR <- resolveStartingLR(sp, spClean, defaultLR = initialLR, lrStateDir = outputDir,
-                                     perSpeciesLR = perSpeciesLR, lrStateSuffix = "_EU")
+                                     perSpeciesLR = perSpeciesLR, lrStateSuffix = "_climate")
     brtM <- reproducible::Cache(
       fitBRTOneSpecies, sp = sp, spPa = spPa, predSel = predSel, startingLR = startingLR,
       cachePath = cachePath, userTags = c("modelEurope", "fit", spClean))
@@ -79,7 +79,7 @@ modelEurope <- function(inputsData, climateTargetYears, climateWindowLength,
               "absent from Europe-scale results until its data issue is fixed.")
       next
     }
-    persistConvergedLR(brtM, spClean, lrStateDir = outputDir, lrStateSuffix = "_EU")
+    persistConvergedLR(brtM, spClean, lrStateDir = outputDir, lrStateSuffix = "_climate")
     saveRDS(brtM, outModel)
     message("Model saved -> ", outModel)
 
@@ -98,7 +98,7 @@ modelEurope <- function(inputsData, climateTargetYears, climateWindowLength,
     if (brtPerf$AUC < 0.7) warning("AUC < 0.7 for ", sp, " -- interpret with caution.")
     message("D2 in-sample (all training rows, optimistic; the block-CV D2 above is the honest one): ", round(evalResult$explDev, 3))
     saveRDS(data.frame(species = sp, D2 = evalResult$explDev),
-            file.path(outputDir, paste0(spClean, "_expl_dev_EU.rds")))
+            file.path(outputDir, paste0(spClean, "_expl_dev_climate.rds")))
 
     message("Predicting onto ", length(predictionFiles), " climatologies...")
     spPredFiles <- list()
@@ -109,7 +109,7 @@ modelEurope <- function(inputsData, climateTargetYears, climateWindowLength,
         next
       }
 
-      outTif <- file.path(outputDir, paste0(spClean, "_pred_EU_", pf$year, ".tif"))
+      outTif <- file.path(outputDir, paste0(spClean, "_pred_climate_", pf$year, ".tif"))
 
       bioclimYr <- terra::rast(pf$path)
       predRaster <- reproducible::Cache(
