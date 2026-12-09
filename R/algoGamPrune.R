@@ -11,10 +11,10 @@
 #' Everything downstream (block-CV refits, bootstrap replicates, out-of-fold meta-model inputs, maps) reads the predictors from the fitted GAM (`fit$predSel`), so
 #' nothing else changes. `select07Blockcv()` and `computeUnivarCV()` are COPIES of the inputs_Monitor functions (a SpaDES module is self-contained; keep them in step).
 #'
-#' SWITCH: `BIRDMONITOR_GAM_PRUNE_SCALES` = comma list of scales whose GAM is pruned (default "climate", the only scale with evidence; "none" = no pruning, as in v1-v5;
-#' "climate,landscape,habitat" = all).
+#' SWITCH: `BIRDMONITOR_GAM_PRUNE_SCALES` = comma list of scales whose GAM is pruned (default "climate,landscape,habitat" from v6: block-validated guard test of 2026-12-08, tools/gamPruneTest.R, passed at both scales; "none" = no pruning, as in v1-v5;
+#' "climate" = climate scale only).
 gamPruneScales <- function() {
-  x <- trimws(strsplit(Sys.getenv("BIRDMONITOR_GAM_PRUNE_SCALES", "climate"), ",")[[1]])
+  x <- trimws(strsplit(Sys.getenv("BIRDMONITOR_GAM_PRUNE_SCALES", "climate,landscape,habitat"), ",")[[1]])
   setdiff(x[nzchar(x)], "none")
 }
 
