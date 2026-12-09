@@ -102,10 +102,15 @@ st <- res$species; cb <- res$combined
 check("species index: baseline year is exactly 100 with a zero-width interval", all(st$indexMean[st$year == 2005] == 100) && all(st$indexLwr[st$year == 2005] == 100))
 check("species index interval brackets the replicate mean", all(st$indexLwr <= st$indexMean & st$indexMean <= st$indexUpr))
 check("replicate 0 is excluded (12 replicates counted)", all(st$nReplicates == 12))
-check("all four combined methods are reported", setequal(unique(cb$method), c("SBI", "Chain", "Analytical", "MSI")))
-check("combined interval brackets the estimate (SBI, Chain, Analytical, MSI)", all(cb$lwr <= cb$estimate + 1e-9 & cb$estimate <= cb$upr + 1e-9))
-check("index series rises with the simulated +2%/yr trend", all(diff(cb$estimate[cb$method == "SBI"]) > 0))
-check("interval files are written", all(file.exists(file.path(rd, c("species_index_uncertainty.csv", "combined_index_uncertainty.csv")), file.path(ud, "combined_index_replicates.csv"))))
+check("by default ONLY the MSI is computed (SBI, Chain, Analytical only on request)", identical(unique(cb$method), "MSI"))
+check("combined interval brackets the estimate (MSI)", all(cb$lwr <= cb$estimate + 1e-9 & cb$estimate <= cb$upr + 1e-9))
+check("index series rises with the simulated +2%/yr trend", all(diff(cb$estimate[cb$method == "MSI"]) > 0))
+check("interval files are written; no replicate file of SBI/Chain without a request", all(file.exists(file.path(rd, c("species_index_uncertainty.csv", "combined_index_uncertainty.csv")))) && !file.exists(file.path(ud, "combined_index_replicates.csv")))
+resX <- computeIndexUncertainty(c("Aa bb", "Cc dd", "Ee ff"), ud, rd, baselineYear = 2005, currentYear = 2009, nBands = 2, extraIndexMethods = c("SBI", "Chain", "Analytical"))
+cbX <- resX$combined
+check("on request: all four combined methods are reported", setequal(unique(cbX$method), c("SBI", "Chain", "Analytical", "MSI")))
+check("on request: the MSI rows are identical to the default ones", isTRUE(all.equal(cbX[cbX$method == "MSI", ], cb, check.attributes = FALSE)))
+check("on request: the replicate file is written", file.exists(file.path(ud, "combined_index_replicates.csv")))
 check("baseline year not mapped -> skipped without error", is.null(computeIndexUncertainty(c("Aa bb"), ud, rd, baselineYear = 1999, currentYear = 2009, nBands = 2)))
 
 # --- Bray-Curtis turnover: a species swap (case A) vs no change (case B) ----------------------------------------------------
