@@ -85,6 +85,7 @@ uncOofSpecies <- function(cfg, sp, minPerClass = 10) {
   if (file.exists(outF)) { message("Out-of-fold inputs exist -- skipping: ", outF); return(invisible(readRDS(outF))) }
   # 2026-11-22: every GAM attempt of the out-of-fold refits gets a time cap (default 300 s; a normal fit takes 0.3-0.5 min), see algoGamCapped() in algoModels.R. BIRDMONITOR_GAM_CAP_SECS overrides it (Inf = no cap).
   options(birdmonitor.gamCapSecs = as.numeric(Sys.getenv("BIRDMONITOR_GAM_CAP_SECS", "300")))
+  message("=== GAM time cap of the out-of-fold refits: ", getOption("birdmonitor.gamCapSecs"), " s per mgcv::gam call (BIRDMONITOR_GAM_CAP_SECS=", Sys.getenv("BIRDMONITOR_GAM_CAP_SECS", "<unset: default 300>"), ") ===")   # v6 EDIT 2026-12-13 (Tati): cap printed in the log
   ctx <- uncOofContext(cfg, sp)
   ids <- cfg$reps
   keys <- c(climate = "clim", landscape = "land", habitat = "hab")
