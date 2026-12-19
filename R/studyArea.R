@@ -129,12 +129,14 @@ applyStudyAreaToProcessed <- function(processedRoot, area, recordsBufferM = 1000
       # stopped with "[rast] extents do not match". A file written after its marker may be uncropped: crop it again (cropping an already cropped file changes nothing).
       markerFresh <- file.exists(sf) && file.mtime(sf) >= file.mtime(f) - 2
       if (file.exists(sf) && identical(readLines(sf, warn = FALSE)[1], stamp) && markerFresh) { rows[[length(rows) + 1]] <- data.frame(file = f, action = "current"); next }
-      if (file.exists(sf) && !stampCoversWorkingArea(readLines(sf, warn = FALSE)[1], wk))
+      # v7 (2026-12-19): the BKG outline reaches 64 m further south and 243 m further north than the GADM outline of v6, so layers cropped for GADM + buffer fall short of the new buffer RING by that much. That is harmless as long as they
+      # hold the whole outline itself (the ring is outside it: NA predictors there); such a layer is padded with NA to the new extent below. A layer that does not even hold the outline (cropped for a smaller area) still stops the run.
+      if (file.exists(sf) && !stampCoversWorkingArea(readLines(sf, warn = FALSE)[1], wk) && !stampCoversWorkingArea(readLines(sf, warn = FALSE)[1], area))
         stop("applyStudyAreaToProcessed(): ", f, " was cropped for a SMALLER area than the current one (stamp: ", readLines(sf, warn = FALSE)[1], "); cropping is done in place, so the cells outside the old area are gone. ",
              "Re-make the processed layers of ", basename(d), " (move them aside and rerun the preparation) before running for this area.")
       if (dryRun) { rows[[length(rows) + 1]] <- data.frame(file = f, action = "would crop and mask"); next }
       r <- terra::rast(f); dt <- terra::datatype(r)[1]; nm <- names(r)
-      out <- maskToStudyArea(r, wk); names(out) <- nm
+      out <- maskToStudyArea(r, wk); out <- terra::extend(out, terra::ext(wk), snap = "out"); names(out) <- nm      # v7: extend() pads a layer that falls short of the buffer ring with NA (no-op for a layer that already reaches it)
       part <- paste0(f, ".part")
       terra::writeRaster(out, part, filetype = "GTiff", overwrite = TRUE, datatype = dt, gdal = c("COMPRESS=DEFLATE"))
       rm(r, out); invisible(gc())

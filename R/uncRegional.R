@@ -37,6 +37,14 @@ uncOutlineLAEA <- function(gadmDir, crs, spec = getOption("birdMonitor.studyArea
   buildStudyArea(spec, gadmDir, crs)
 }
 
+#' Cells of `template` that belong to the reported area (v7, 2026-12-19): at least `minCover` of the cell lies inside the outline (area-weighted, `rasterize(cover = TRUE)`); 1 there, NA elsewhere.
+#' v6 and older: every cell the outline touched (`touches = TRUE`), which kept cells with a few metres of land (and, with the GADM outline, 6,627 cells with less than a quarter inside).
+#' @param outline SpatVector. @param template SpatRaster. @param minCover Numeric 0..1 (`sharedMinCoverShare`, option birdMonitor.minCoverShare; default 0.25).
+uncInsideMask <- function(outline, template, minCover = getOption("birdMonitor.minCoverShare", 0.25)) {
+  cv <- terra::rasterize(outline, terra::rast(template[[1]]), cover = TRUE, background = 0)
+  terra::ifel(cv >= minCover - 1e-9, 1, NA)
+}
+
 #' Study-area outline for the regional step, in the CRS `crs` of the predictions (inputs/predictors/raw/gadm cache)
 uncGermanyBoundary <- function(cfg, crs) uncOutlineLAEA(file.path(cfg$inputRoot, "predictors", "raw", "gadm"), crs)
 
@@ -81,7 +89,7 @@ uncRegionalBand <- function(cfg, sp, band, win, bProj, cellSizesM) {
   allSizes <- unique(unlist(sizesNow, use.names = FALSE))
 
   tmpl <- band$template
-  ger <- terra::rasterize(bProj, tmpl, field = 1, touches = TRUE)         # the same rule as terra::mask(x, outline) (touches = TRUE)
+  ger <- uncInsideMask(bProj, tmpl)                                      # v7: cells with at least 25% inside the outline (sharedMinCoverShare); v6: touches = TRUE
   gerIdx <- which(!is.na(terra::values(ger)[, 1])); rm(ger)
   lookup <- list(); nGer <- list()
   for (cs in as.numeric(allSizes)) {
@@ -182,11 +190,11 @@ uncMaskMaps <- function(cfg, sp = NULL, outline = NULL) {
   dir.create(dst, recursive = TRUE, showWarnings = FALSE)
   r1 <- terra::rast(fs[1])
   if (is.null(outline)) outline <- uncGermanyBoundary(cfg, terra::crs(r1))
-  mk <- terra::rasterize(outline, r1[[1]], field = 1, touches = TRUE)
+  mk <- uncInsideMask(outline, r1[[1]])                                  # v7: cover rule (v6: touches = TRUE)
   for (f in fs) {
     out <- file.path(dst, basename(f))
     if (file.exists(out) && file.mtime(out) >= file.mtime(f)) next      # 2026-11-26: a copy older than its source is stale (trend/change maps have no year in their name) and is made again
-    r <- terra::rast(f); m <- if (isTRUE(terra::compareGeom(r, mk, stopOnError = FALSE))) mk else terra::rasterize(outline, r[[1]], field = 1, touches = TRUE)
+    r <- terra::rast(f); m <- if (isTRUE(terra::compareGeom(r, mk, stopOnError = FALSE))) mk else uncInsideMask(outline, r[[1]])
     part <- sub("[.]tif$", ".part.tif", out)
     terra::writeRaster(terra::mask(r, m), part, overwrite = TRUE, datatype = "FLT4S", gdal = c("COMPRESS=DEFLATE", "PREDICTOR=3"))
     file.rename(part, out)
