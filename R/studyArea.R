@@ -140,7 +140,9 @@ applyStudyAreaToProcessed <- function(processedRoot, area, recordsBufferM = 1000
       part <- paste0(f, ".part")
       terra::writeRaster(out, part, filetype = "GTiff", overwrite = TRUE, datatype = dt, gdal = c("COMPRESS=DEFLATE"))
       rm(r, out); invisible(gc())
-      file.remove(f); file.rename(part, f); writeLines(stamp, sf)
+      file.remove(f); file.rename(part, f)
+      if (file.exists(sf) || nzchar(Sys.readlink(sf))) file.remove(sf)           # v7: the marker may be a link to a read-only original in inputs/ (make_inputs_s*.sh); replace the link, never write through it
+      writeLines(stamp, sf)
       rows[[length(rows) + 1]] <- data.frame(file = f, action = "cropped and masked")
       message("study area (", area$label[1], ", +", bufferM, " m): ", basename(d), "/", basename(f))
     }
